@@ -34,7 +34,7 @@
   --gap:      28px;
   --pad:      28px;
 
-  --font-ui: "Poppins", system-ui, sans-serif;
+  --font-ui:      "Poppins", system-ui, sans-serif;
   --font-display: "Poppins", system-ui, sans-serif;
   --font-mono:    "JetBrains Mono", ui-monospace, "SF Mono", Consolas, monospace;
 }
@@ -78,7 +78,7 @@ svg { display: block; }
 }
 .brand { display: flex; align-items: center; gap: 14px; user-select: none; }
 .brand svg { width: 40px; height: 40px; }
-.brand-name { font-size: 40px; line-height: 1; letter-spacing: 0.5px; font-weight: 400; }
+.brand-name { font-size: 30px; line-height: 1; letter-spacing: 0.5px; font-weight: 400; }
 .brand-name b { font-weight: 700; }
 
 .nav {
@@ -106,8 +106,8 @@ svg { display: block; }
   min-width: 168px;
 }
 .user img { width: 56px; height: 56px; border-radius: 6px; image-rendering: pixelated; }
-.user small { display: block; font-size: 15px; color: var(--text-dim); line-height: 1; font-weight: 500; }
-.user strong { display: block; font-size: 30px; line-height: 1.05; font-weight: 700; }
+.user small { display: block; font-size: 11px; color: var(--text-dim); line-height: 1; font-weight: 500; }
+.user strong { display: block; font-size: 22px; line-height: 1.05; font-weight: 700; }
 
 .tools { display: flex; gap: 10px; }
 .tool {
@@ -140,10 +140,10 @@ svg { display: block; }
 .launch:hover { filter: brightness(1.08); }
 .launch:active { transform: translate(-50%, -50%) scale(.98); }
 .launch-main { text-align: center; flex: 1; }
-.launch-main strong { display: block; font-size: 26px; line-height: 1; font-weight: 700; letter-spacing: .3px; }
+.launch-main strong { display: block; font-size: 20px; line-height: 1; font-weight: 700; letter-spacing: .3px; }
 .launch-main span {
   display: inline-flex; align-items: center; gap: 4px;
-  font-size: 11px; font-weight: 600; letter-spacing: .5px; line-height: 1.1;
+  font-size: 9px; font-weight: 600; letter-spacing: .5px; line-height: 1.1;
 }
 .launch-main span svg { width: 12px; height: 12px; }
 .launch .caret { width: 10px; height: 10px; opacity: .9; }
@@ -154,7 +154,7 @@ svg { display: block; }
 }
 .col { display: flex; flex-direction: column; min-height: 0; }
 .col > h2 {
-  font-size: 30px; font-weight: 700; line-height: 1; letter-spacing: .3px;
+  font-size: 24px; font-weight: 700; line-height: 1; letter-spacing: .3px;
   margin-bottom: 14px; text-transform: uppercase;
 }
 .panel {
@@ -165,28 +165,28 @@ svg { display: block; }
 
 /* News + changelog */
 .entry-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
-.entry-date { font-size: 17px; font-weight: 600; color: var(--text-dim); letter-spacing: .3px; }
+.entry-date { font-size: 13px; font-weight: 600; color: var(--text-dim); letter-spacing: .3px; }
 .pager { display: flex; gap: 12px; }
 .pager button { width: 22px; height: 22px; color: var(--text); }
 .pager button:disabled { color: #444; cursor: default; }
 .pager svg { width: 22px; height: 22px; }
 
-.entry-title { font-size: 28px; font-weight: 600; line-height: 1.1; margin: 4px 0 8px 12px; }
-.panel.changelog .entry-title { margin-left: 0; font-size: 26px; font-weight: 500; }
-.body p { font-size: 16px; line-height: 1.22; font-weight: 500; margin-bottom: 14px; }
+.entry-title { font-size: 22px; font-weight: 600; line-height: 1.1; margin: 4px 0 8px 12px; }
+.panel.changelog .entry-title { margin-left: 0; font-size: 20px; font-weight: 500; }
+.body p { font-size: 13px; line-height: 1.4; font-weight: 500; margin-bottom: 14px; }
 .body a { color: var(--link); }
 
 .note {
   margin: 8px 0 14px; padding: 8px 12px;
   background: var(--accent-soft); border-left: 3px solid var(--accent);
-  font-size: 15px; line-height: 1.2; font-style: italic; color: #cfc6b6;
+  font-size: 12px; line-height: 1.4; font-style: italic; color: #cfc6b6;
   border-radius: 0 6px 6px 0;
 }
 .note a { color: var(--link); }
 .changes { list-style: none; }
 .changes li {
   position: relative; padding-left: 16px; margin-bottom: 12px;
-  font-size: 15px; line-height: 1.3; font-weight: 500;
+  font-size: 12px; line-height: 1.4; font-weight: 500;
 }
 .changes li::before {
   content: ""; position: absolute; left: 3px; top: .55em;
