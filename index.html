@@ -481,6 +481,12 @@ body[data-view="servers"] .window {
   grid-template-columns: minmax(0, 1fr) 400px;
   grid-template-areas: "top top" "content console";
 }
+/* Console toggle off: drop the console column and let the view fill the window. */
+body.console-off[data-view="play"] .window,
+body.console-off[data-view="servers"] .window {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "top" "content";
+}
 body[data-view="skins"] .window {
   grid-template-columns: minmax(0, 1fr) 350px;
   grid-template-areas: "top top" "content side";
@@ -534,7 +540,7 @@ body[data-view="mods"] .window {
     <div class="top-right">
       <button class="user" id="user-btn" aria-haspopup="dialog" aria-expanded="false" aria-label="Open accounts"><img src="data:image/jpeg;base64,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" id="user-avatar" alt=""><div><small>Signed in as</small><strong id="user-name">Guest</strong></div></button>
       <div class="tools">
-        <button class="tool" aria-label="Console" title="Console">
+        <button class="tool" id="console-btn" aria-controls="console-panel" aria-expanded="true" aria-label="Console" title="Toggle Console">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><polyline points="7 10 10 12.5 7 15"/><line x1="12" y1="15" x2="17" y2="15"/></svg>
         </button>
         <button class="tool" aria-label="GitHub" title="GitHub">
@@ -786,19 +792,27 @@ body[data-view="mods"] .window {
   const views = Object.keys(ids);
   const els = Object.fromEntries(views.map(v => [v, document.getElementById(ids[v])]));
   const consolePanel = document.getElementById("console-panel");
+  const consoleBtn = document.getElementById("console-btn");
   const skinsSide = document.getElementById("side-skins");
   const modsSide = document.getElementById("side-mods");
   const nav = [...document.querySelectorAll(".nav button[data-view]")];
   const titles = { play: "Play", mods: "Mods", skins: "Skins", servers: "Servers" };
+  let consoleOn = true;
 
   function current() {
     const h = location.hash.slice(1);
     return views.includes(h) ? h : "play";
   }
+  function applyConsole() {
+    const eligible = document.body.dataset.view === "play" || document.body.dataset.view === "servers";
+    consolePanel.hidden = !(consoleOn && eligible);
+    document.body.classList.toggle("console-off", !consoleOn);
+    consoleBtn.setAttribute("aria-expanded", String(consoleOn));
+  }
   function render(view) {
     document.body.dataset.view = view;
     views.forEach(v => { els[v].hidden = v !== view; });
-    consolePanel.hidden = !(view === "play" || view === "servers");
+    applyConsole();
     skinsSide.hidden = view !== "skins";
     modsSide.hidden = view !== "mods";
     nav.forEach(b => {
@@ -813,6 +827,7 @@ body[data-view="mods"] .window {
   }
 
   nav.forEach(b => b.addEventListener("click", () => go(b.dataset.view)));
+  consoleBtn.addEventListener("click", () => { consoleOn = !consoleOn; applyConsole(); });
   window.addEventListener("hashchange", () => render(current()));
   render(current());
 })();
