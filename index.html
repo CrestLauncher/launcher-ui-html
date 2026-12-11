@@ -477,9 +477,6 @@ body[data-view="mods"] .window {
   column-gap: 18px;
 }
 
-/* The settings mockup hid the console while the dialog was up. */
-body.settings-open .console { visibility: hidden; }
-
 /* Extra per-view tokens (kept off :root so they cannot leak between views). */
 .drawer-root { --card2: #111111; --btn: #202020; --ok-dim: #1c1c1c; }
 #settings { --side: #141414; --field: #111111; --seg: #111111; --track: #222222; }
@@ -1121,7 +1118,6 @@ paintList(); paintUser();
   function setOpen(open) {
     modal.hidden = !open;
     gear.setAttribute("aria-expanded", String(open));
-    document.body.classList.toggle("settings-open", open);
     if (open) document.getElementById("m-q").blur();
   }
   gear.addEventListener("click", () => setOpen(modal.hidden));
