@@ -283,10 +283,12 @@ svg { display: block; }
 .vcard {
   position: relative; container-type: inline-size; display: grid; place-items: center; overflow: hidden;
   border-radius: 12px; background: #111 center / cover no-repeat; color: #fff; min-height: 0; text-align: center;
-  transition: transform .15s, box-shadow .15s;
+  transition: transform .15s, box-shadow .15s, filter .18s, opacity .18s;
 }
 .vcard::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.08), rgba(0,0,0,.32)); }
 .vcard:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+.vcard.side { filter: blur(3px) brightness(.75); opacity: .75; }
+.vcard.side:hover { filter: blur(3px) brightness(.85); opacity: .85; }
 .vcard:focus-visible { box-shadow: 0 0 0 3px var(--accent); }
 .vcard .t { position: relative; font: 700 clamp(26px, 14cqw, 52px)/1 var(--font-display); letter-spacing: -.5px; text-transform: uppercase; text-shadow: 0 2px 14px rgba(0,0,0,.45); padding: 0 6px; }
 .vcard.sub .t { font-size: clamp(30px, 19cqw, 62px); }

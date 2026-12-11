@@ -240,7 +240,12 @@ svg { display: block; }
 :root { --side: #141414; --field: #111111; --seg: #111111; --track: #222222; }
 .console { visibility: hidden; }                       /* design hides the console behind settings */
 .modal-root[hidden] { display: none; }
-.modal-root { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding-top: 8px; }
+.modal-root {
+  position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding-top: 8px;
+  background: rgba(0, 0, 0, .45);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
 .modal {
   width: min(710px, calc(100vw - 40px)); height: min(492px, calc(100vh - 40px));
   display: grid; grid-template-columns: 228px 1fr; overflow: hidden;
