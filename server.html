@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crest Launcher – Servers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ------------------------------------------------------------------
+   Design tokens. Keep these in one place so they map 1:1 to Rust
+   constants (colors, spacing, radii, font sizes) later.
+------------------------------------------------------------------- */
+:root {
+  --bg:            #000000;
+  --panel:         #060606;
+  --card:          #111111;
+  --text:          #f0ede8;
+  --text-dim:      #797979;
+  --text-mute:     #727272;
+  --border:        #555555;
+  --accent:        #f99501;
+  --accent-soft:   rgba(249, 149, 1, 0.22);
+  --danger:        #cb4540;
+  --danger-soft:   rgba(203, 69, 64, 0.16);
+  --link:          #478ce5;
+
+  --r-window: 10px;
+  --r-panel:  10px;
+  --r-row:    8px;
+  --r-btn:    8px;
+
+  --gap:      18px;
+  --pad:      28px;
+
+  --font-ui:      "Poppins", system-ui, sans-serif;
+  --font-display: "Poppins", system-ui, sans-serif;
+  --font-mono:    "JetBrains Mono", ui-monospace, "SF Mono", Consolas, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: #000; }
+body {
+  font-family: var(--font-ui);
+  color: var(--text);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+svg { display: block; }
+
+/* ---------------- Window ---------------- */
+.window {
+  display: grid;
+  grid-template-rows: 100px 1fr;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  grid-template-areas:
+    "top     top"
+    "content console";
+  width: 100vw;
+  height: 100vh;
+  min-width: 1180px;
+  min-height: 700px;
+  background: var(--bg);
+  border-radius: var(--r-window);
+  padding: 0 var(--pad) var(--pad);
+  column-gap: var(--gap);
+}
+
+/* ---------------- Top bar ---------------- */
+.topbar {
+  grid-area: top;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+.brand { display: flex; align-items: center; gap: 14px; user-select: none; }
+.brand svg { width: 40px; height: 40px; }
+.brand-name { font-size: 37px; line-height: 1; letter-spacing: 0.5px; font-weight: 400; }
+.brand-name b { font-weight: 700; }
+
+.nav {
+  display: flex; gap: 14px; padding: 10px 22px;
+  background: #0b0b0b; border-radius: 14px;
+}
+.nav button {
+  position: relative; width: 54px; height: 54px;
+  display: grid; place-items: center; color: #6b6b6b;
+  border-radius: 10px; transition: color .15s;
+}
+.nav button:hover { color: #bdbdbd; }
+.nav button svg { width: 34px; height: 34px; }
+.nav button[aria-current="page"] { color: var(--text); }
+.nav button[aria-current="page"]::after {
+  content: ""; position: absolute; left: 50%; bottom: 0;
+  width: 24px; height: 3px; border-radius: 2px;
+  background: var(--accent); transform: translateX(-50%);
+}
+
+.top-right { display: flex; align-items: center; justify-content: flex-end; gap: 28px; }
+.user {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 14px 8px 8px; background: #0b0b0b; border-radius: 10px;
+  min-width: 168px;
+}
+.user img { width: 56px; height: 56px; border-radius: 6px; image-rendering: pixelated; }
+.user small { display: block; font-size: 12px; color: var(--text-dim); line-height: 1; font-weight: 500; }
+.user strong { display: block; font-size: 26px; line-height: 1.05; font-weight: 700; }
+
+.tools { display: flex; gap: 10px; }
+.tool {
+  width: 42px; height: 42px; display: grid; place-items: center;
+  background: #0b0b0b; border-radius: var(--r-btn); color: var(--text);
+  transition: background .15s;
+}
+.tool:hover { background: #1a1a1a; }
+.tool svg { width: 24px; height: 24px; }
+.tool.close { background: var(--danger-soft); color: var(--danger); }
+.tool.close:hover { background: rgba(203, 69, 64, .3); }
+.tool.window-btn { color: var(--text); }
+
+/* ---------------- Servers page ---------------- */
+:root { --tile: #636363; --tile-hi: #6e6e6e; --tile-icon: #bababa; --faint: #454545; }
+.content { grid-area: content; min-height: 0; display: flex; }
+.browser {
+  flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column;
+  background: var(--panel); border-radius: var(--r-panel); padding: 20px 14px 12px 24px;
+}
+.toolbar { display: flex; gap: 10px; padding: 0 40px 0 44px; position: relative; }
+.mode {
+  position: relative; display: flex; align-items: center; gap: 12px; height: 42px; padding: 0 14px;
+  background: var(--card); border-radius: var(--r-row); font: 600 18px var(--font-ui); color: #a7a7a7; white-space: nowrap;
+}
+.mode:hover { background: #1a1a1a; }
+.mode svg { width: 14px; height: 14px; }
+.menu {
+  position: absolute; z-index: 5; top: 48px; left: 44px; min-width: 150px; padding: 4px;
+  background: var(--card); border: 1px solid #202020; border-radius: var(--r-row); box-shadow: 0 10px 30px rgba(0,0,0,.6);
+}
+.menu[hidden] { display: none; }
+.menu button { display: block; width: 100%; text-align: left; padding: 7px 10px; border-radius: 5px; font: 500 15px var(--font-ui); color: #a7a7a7; }
+.menu button:hover { background: #202020; color: var(--text); }
+.menu button[aria-checked="true"] { color: var(--text); }
+.search {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px;
+  background: var(--card); border-radius: var(--r-row); padding: 0 14px; height: 42px; color: var(--text-mute);
+}
+.search svg { width: 18px; height: 18px; flex: none; }
+.search input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; font: 500 16px var(--font-ui); color: var(--text); }
+.search input::placeholder { color: var(--text-mute); }
+.search:focus-within { box-shadow: 0 0 0 2px var(--accent); }
+
+.pager { align-self: center; display: flex; align-items: center; gap: 8px; margin: 16px 0 14px; padding: 6px 12px; background: var(--card); border-radius: var(--r-row); }
+.pager span { font: 600 17px var(--font-ui); min-width: 66px; text-align: center; }
+.pager button { width: 18px; height: 18px; color: #909090; display: grid; place-items: center; }
+.pager button:hover { color: var(--text); }
+.pager button:disabled { color: var(--faint); cursor: default; }
+.pager svg { width: 14px; height: 14px; }
+
+.scroll {
+  flex: 1; min-height: 0; overflow-y: auto; padding: 0 14px 4px 0; display: flex; flex-direction: column; gap: 16px;
+  scrollbar-width: thin; scrollbar-color: #303030 transparent;
+}
+.top, .rest { display: grid; gap: 24px; flex: none; }
+.top  { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 232px; }
+.rest { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 218px; }
+.server {
+  position: relative; display: flex; flex-direction: column; text-align: left; width: 100%;
+  background: var(--tile); border-radius: 8px; padding: 10px 14px 12px; overflow: hidden;
+  transition: background .15s, box-shadow .15s;
+}
+.server:hover { background: var(--tile-hi); }
+.server:focus-visible, .server[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--accent); }
+.server .rank { font: 600 16px var(--font-ui); color: var(--text); line-height: 1.2; min-height: 19px; }
+.server .banner { flex: 1; display: grid; place-items: center; color: var(--tile-icon); }
+.server .banner svg { width: 76px; height: 76px; }
+.rest .server { padding-top: 12px; }
+.rest .server .banner svg { width: 78px; height: 78px; }
+.server .row { display: flex; align-items: center; gap: 8px; }
+.server .logo { width: 38px; height: 38px; border-radius: 7px; background: rgba(255,255,255,.14); color: #d0d0d0; display: grid; place-items: center; flex: none; }
+.server .logo svg { width: 22px; height: 22px; }
+.server .meta { min-width: 0; font: 400 12px/1.5 var(--font-ui); color: var(--text); }
+.server .meta span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.empty { padding: 40px 0; text-align: center; color: var(--text-mute); font: 500 15px var(--font-ui); }
+
+/* ---------------- Console ---------------- */
+.console { grid-area: console; display: flex; flex-direction: column; min-height: 0; }
+.console h2 {
+  font-family: var(--font-display); font-weight: 600; font-size: 28px;
+  text-align: center; line-height: 1; margin: 4px 0 12px;
+}
+.console pre {
+  flex: 1; min-height: 0; overflow: auto;
+  background: var(--panel); border-radius: var(--r-panel);
+  padding: 14px 12px; font-family: var(--font-mono); font-size: 10.5px; line-height: 1.32;
+  white-space: pre-wrap; word-break: break-word; color: var(--text);
+  scrollbar-width: thin; scrollbar-color: #333 transparent;
+}
+</style>
+</head>
+<body>
+<div class="window">
+<header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <path fill="#f0ede8" d="M26.5 3.2A17.5 17.5 0 1 0 36.8 28 14 14 0 0 1 26.5 3.2Z"/>
+      </svg>
+      <div class="brand-name"><b>CREST</b> LAUNCHER</div>
+    </div>
+
+    <nav class="nav" aria-label="Main">
+      <button aria-label="Play" title="Play">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="11" x2="10" y2="11"/><line x1="8" y1="9" x2="8" y2="13"/><line x1="15" y1="12" x2="15.01" y2="12"/><line x1="18" y1="10" x2="18.01" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.98 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg>
+      </button>
+      <button aria-label="Mods" title="Mods">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+      </button>
+      <button aria-label="Skins" title="Skins">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
+      </button>
+      <button aria-current="page" aria-label="Servers" title="Servers">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+      </button>
+    </nav>
+
+    <div class="top-right">
+      <div class="user">
+        <img src="data:image/jpeg;base64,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" alt="">
+        <div><small>Signed in as</small><strong>Guest</strong></div>
+      </div>
+      <div class="tools">
+        <button class="tool" aria-label="Console" title="Console">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><polyline points="7 10 10 12.5 7 15"/><line x1="12" y1="15" x2="17" y2="15"/></svg>
+        </button>
+        <button class="tool" aria-label="GitHub" title="GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
+        </button>
+        <button class="tool" aria-label="Settings" title="Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+        <button class="tool window-btn" aria-label="Minimize" title="Minimize">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="17" x2="19" y2="17"/></svg>
+        </button>
+        <button class="tool window-btn" aria-label="Maximize" title="Maximize">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="8" width="12" height="12" rx="2"/><path d="M8 8V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2"/></svg>
+        </button>
+        <button class="tool close" aria-label="Close" title="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="content">
+    <section class="browser" aria-label="Browse servers">
+      <div class="toolbar">
+        <button class="mode" id="mode" aria-haspopup="true" aria-expanded="false"><span id="mode-label">Cracked</span>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg>
+        </button>
+        <div class="menu" id="menu" role="menu" hidden>
+          <button role="menuitemradio" aria-checked="true">Cracked</button>
+          <button role="menuitemradio" aria-checked="false">No Cracked</button>
+          <button role="menuitemradio" aria-checked="false">All</button>
+        </div>
+        <label class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="q" type="search" placeholder="Enter server name..." autocomplete="off">
+        </label>
+      </div>
+
+      <div class="pager">
+        <button id="prev" aria-label="Previous page"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3 5 8l5 5"/></svg></button>
+        <span id="page">Page 1</span>
+        <button id="next" aria-label="Next page"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3 5 5-5 5"/></svg></button>
+      </div>
+
+      <div class="scroll" id="scroll"></div>
+    </section>
+  </main>
+
+  <aside class="console">
+    <h2>Console</h2>
+    <pre id="console" tabindex="0" aria-label="Launcher console"></pre>
+  </aside>
+</div>
+
+<script>
+/* Sample data. In the Rust port, feed this from the server list API. */
+const servers = Array.from({ length: 10 }, (_, i) => ({
+  rank: i < 2 ? `#${i + 1} Played Server` : "",
+  name: "{server name}", desc: "{server description}", cracked: true,
+}));
+
+const img = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>';
+const card = s => `
+  <button class="server">
+    <div class="rank">${s.rank}</div>
+    <div class="banner">${img}</div>
+    <div class="row"><span class="logo">${img}</span><span class="meta"><span>${s.name}</span><span>${s.desc}</span></span></div>
+  </button>`;
+
+const box = document.getElementById("scroll");
+let mode = "Cracked";
+function render() {
+  const q = document.getElementById("q").value.toLowerCase();
+  const rows = servers.filter(s => s.name.toLowerCase().includes(q) &&
+    (mode === "All" || (mode === "Cracked") === s.cracked));
+  if (!rows.length) { box.innerHTML = '<div class="empty">No servers match. Try a different name or filter.</div>'; return; }
+  box.innerHTML = `<div class="top">${rows.slice(0, 2).map(card).join("")}</div>` +
+                  (rows.length > 2 ? `<div class="rest">${rows.slice(2).map(card).join("")}</div>` : "");
+}
+render();
+document.getElementById("q").addEventListener("input", render);
+
+/* Cracked / No Cracked / All menu */
+const modeBtn = document.getElementById("mode"), menu = document.getElementById("menu");
+const closeMenu = () => { menu.hidden = true; modeBtn.setAttribute("aria-expanded", "false"); };
+modeBtn.addEventListener("click", e => { e.stopPropagation(); menu.hidden = !menu.hidden; modeBtn.setAttribute("aria-expanded", String(!menu.hidden)); });
+menu.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  mode = b.textContent;
+  document.getElementById("mode-label").textContent = mode;
+  menu.querySelectorAll("button").forEach(x => x.setAttribute("aria-checked", String(x === b)));
+  closeMenu(); render();
+});
+document.addEventListener("click", closeMenu);
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeMenu(); });
+
+/* Pager */
+let page = 1;
+const prev = document.getElementById("prev"), next = document.getElementById("next"), label = document.getElementById("page");
+function setPage(n) { page = Math.max(1, n); label.textContent = "Page " + page; prev.disabled = page === 1; }
+prev.addEventListener("click", () => setPage(page - 1));
+next.addEventListener("click", () => setPage(page + 1));
+setPage(1);
+
+/* Console */
+const log = `[Crest Launcher JAR] Checking game files for 1.21.4...
+[Crest Launcher JAR] Fetching version manifest...
+[PROGRESS] 2
+[Crest Launcher JAR] Found: 1.21.4
+[PROGRESS] 5
+[Crest Launcher JAR] Fetching version details...
+[PROGRESS] 8
+[Crest Launcher JAR] Checking client JAR...
+[Crest Launcher JAR] Downloading client JAR (27.0 MB)...
+[PROGRESS] 8
+[PROGRESS] 9
+[PROGRESS] 10
+[Crest Launcher JAR] Client JAR download complete
+[Crest Launcher JAR] Verifying client integrity...
+[PROGRESS] 22
+[Crest Launcher JAR] Client verified successfully
+[Crest Launcher JAR] Checking libraries...
+[PROGRESS] 25
+[Crest Launcher JAR] Downloading missing libraries...
+[PROGRESS] 30
+[PROGRESS] 35
+[PROGRESS] 40
+[PROGRESS] 45
+[Crest Launcher JAR] Libraries ready
+[Crest Launcher JAR] Checking assets...
+[PROGRESS] 50
+[Crest Launcher JAR] Downloading asset index...
+[PROGRESS] 55
+[Crest Launcher JAR] Downloading game assets...
+[PROGRESS] 60
+[PROGRESS] 65
+[PROGRESS] 70
+[PROGRESS] 75
+[PROGRESS] 80
+[Crest Launcher JAR] Assets download complete
+[Crest Launcher JAR] Preparing launch...
+[PROGRESS] 85
+[Crest Launcher JAR] Setting up JVM arguments...
+[Crest Launcher JAR] Allocating memory...
+[PROGRESS] 90
+[Crest Launcher JAR] Launching Minecraft 1.21.4...
+[PROGRESS] 95
+[GAME] Initializing game...
+[GAME] Loading textures...
+[GAME] Stitching atlas...
+[GAME] Starting integrated environment...
+[PROGRESS] 100
+[Crest Launcher JAR] Game launched successfully`;
+const con = document.getElementById("console");
+con.textContent = log;
+con.scrollTop = con.scrollHeight;
+
+document.querySelectorAll(".nav button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".nav button").forEach(x => x.removeAttribute("aria-current"));
+  b.setAttribute("aria-current", "page");
+}));
+</script>
+</body>
+</html>
